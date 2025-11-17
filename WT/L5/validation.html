@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">  
+<head>  
+<title>Validator</title>  
+</head>  
+<body>  
+<h1>Validator</h1>  
+<input placeholder="First Name" id="fname">  
+<input placeholder="Last Name" id="lname"><br><br>  
+<input placeholder="Enter your phone number" id="phone"><br><br>  
+<input placeholder="Enter your email" id="email"><br><br>  
+<input placeholder="Enter your password" type="password" id="password"><br><br>    
+<input type="submit" id="b">  
+<p id="result1" style="background-color: black; color: white;"></p>  
+<p id="result2" style="background-color: black; color: white;"></p>  
+<p id="result3" style="background-color: black; color: white;"></p>  
+<p id="result4" style="background-color: black; color: white;"></p>  
+</body>  
+<script>  
+const submit = document.getElementById('b');
+// ✅ Name Validation
+const validateName = (firstName, lastName) => {
+      var namePattern = /^[a-zA-Z\s-]+$/;
+      if (!firstName || !lastName) {
+            return "❌ First name and last name are required.";
+      }
+      if (!namePattern.test(firstName) || !namePattern.test(lastName)) {
+            return "❌ Invalid first name or last name.";
+      }
+      return "✅ Valid name.";
+}
+// ✅ Email Validation
+const validateEmail = (mail) => {
+      var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!mail) {
+            return "❌ Email is required.";
+      }
+      if (!emailPattern.test(mail)) {
+            return "❌ Invalid Email.";
+      }
+      return "✅ Valid Email.";
+}
+// ✅ Phone Validation
+const validatePhone = (phone) => {
+      var phonePattern = /^[0-9]{10}$/;
+      if (!phone) {
+            return "❌ Phone is required.";
+      }
+      if (!phonePattern.test(phone)) {
+            return "❌ Invalid phone number. Must be 10 digits.";
+      }
+      return "✅ Valid phone number.";
+}
+// ✅ Password Validation
+const validatePass = (pass) => {
+      if (!pass) {
+            return "❌ Password is required.";
+      }
+      if (pass.length < 8) {
+            return "❌ Password must be at least 8 characters long.";
+      }
+      if (!/[A-Z]/.test(pass)) {
+            return "❌ Password must contain at least one uppercase letter.";
+      }
+      if (!/[a-z]/.test(pass)) {
+            return "❌ Password must contain at least one lowercase letter.";
+      }
+      if (!/[0-9]/.test(pass)) {
+            return "❌ Password must contain at least one number.";
+      }
+      if (!/[!@#$%^&*(),.?":{}|<>]/.test(pass)) {
+            return "❌ Password must contain at least one special character.";
+      }
+      return "✅ Strong Password.";
+}
+
+submit.addEventListener('click', () => {
+      const nm = document.getElementById('fname').value;
+      const ln = document.getElementById('lname').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const phone = document.getElementById('phone').value;
+      // validate
+      document.getElementById("result1").textContent = validateName(nm, ln);
+      document.getElementById("result2").textContent = validateEmail(email);
+      document.getElementById("result3").textContent = validatePhone(phone);
+      document.getElementById("result4").textContent = validatePass(password);
+});
+</script>  
+</html>  
+ 

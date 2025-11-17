@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analog Clock with Timing Event</title>
+    
+    <style>
+        /* General Styling */
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to right, #6dd5ed, #2193b0);
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        /* Clock Styling */
+        .clock {
+            width: 350px;
+            height: 350px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            border: 8px solid #2c3e50;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+        }
+
+        .center-dot {
+            width: 15px;
+            height: 15px;
+            background-color: #2c3e50;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 12;
+        }
+
+        /* Hands Styling */
+        .hand {
+            --rotation: 0; /* JS will set this variable */
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform: translateX(-50%) rotate(calc(var(--rotation) * 1deg));
+            transform-origin: bottom;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .hour {
+            width: 10px;
+            height: 28%;
+            background-color: #2c3e50;
+            z-index: 9;
+        }
+
+        .minute {
+            width: 7px;
+            height: 38%;
+            background-color: #34495e;
+            z-index: 10;
+        }
+
+        .second {
+            width: 3px;
+            height: 42%;
+            background-color: #e74c3c;
+            z-index: 11;
+        }
+
+        /* Numbers Styling */
+        .number {
+            position: absolute;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .number-1 { top: 40px; right: 90px; }
+        .number-2 { top: 90px; right: 40px; }
+        .number-3 { top: 50%; right: 15px; transform: translateY(-50%); }
+        .number-4 { bottom: 90px; right: 40px; }
+        .number-5 { bottom: 40px; right: 90px; }
+        .number-6 { bottom: 15px; left: 50%; transform: translateX(-50%); }
+        .number-7 { bottom: 40px; left: 90px; }
+        .number-8 { bottom: 90px; left: 40px; }
+        .number-9 { top: 50%; left: 15px; transform: translateY(-50%); }
+        .number-10 { top: 90px; left: 40px; }
+        .number-11 { top: 40px; left: 90px; }
+        .number-12 { top: 15px; left: 50%; transform: translateX(-50%); }
+
+        /* Event Container Styling */
+        .event-container {
+            margin-top: 40px;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+            width: 350px;
+        }
+
+        .inputs {
+            margin: 15px 0;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .inputs input {
+            width: 70px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            margin: 0 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+
+        #setAlarmBtn { background-color: #27ae60; }
+        #setAlarmBtn:hover { background-color: #229954; }
+        #clearAlarmBtn { background-color: #c0392b; }
+        #clearAlarmBtn:hover { background-color: #a93226; }
+
+        #alarmStatus {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 22px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Real-Time Analog Clock</h1>
+
+    <div class="clock">
+        <div class="center-dot"></div>
+        <div id="hour-hand" class="hand hour"></div>
+        <div id="minute-hand" class="hand minute"></div>
+        <div id="second-hand" class="hand second"></div>
+        <div class="number number-1">1</div>
+        <div class="number number-2">2</div>
+        <div class="number number-3">3</div>
+        <div class="number number-4">4</div>
+        <div class="number number-5">5</div>
+        <div class="number number-6">6</div>
+        <div class="number number-7">7</div>
+        <div class="number number-8">8</div>
+        <div class="number number-9">9</div>
+        <div class="number number-10">10</div>
+        <div class="number number-11">11</div>
+        <div class="number number-12">12</div>
+    </div>
+
+    <div class="event-container">
+        <h2>Set a Timing Event ⏰</h2>
+        <div class="inputs">
+            <input type="number" id="alarmHour" placeholder="HH" min="0" max="23">
+            <span>:</span>
+            <input type="number" id="alarmMinute" placeholder="MM" min="0" max="59">
+        </div>
+        <button id="setAlarmBtn">Set Event</button>
+        <button id="clearAlarmBtn">Clear Event</button>
+        <p id="alarmStatus"></p>
+    </div>
+    
+    <script>
+        // --- DOM ELEMENT SELECTION ---
+        const hourHand = document.getElementById('hour-hand');
+        const minuteHand = document.getElementById('minute-hand');
+        const secondHand = document.getElementById('second-hand');
+        const alarmHourInput = document.getElementById('alarmHour');
+        const alarmMinuteInput = document.getElementById('alarmMinute');
+        const setAlarmBtn = document.getElementById('setAlarmBtn');
+        const clearAlarmBtn = document.getElementById('clearAlarmBtn');
+        const alarmStatus = document.getElementById('alarmStatus');
+
+        // Global variable to store the alarm time object
+        let alarmTime = null;
+
+        // --- EVENT LISTENERS ---
+
+        // 1. Set Alarm Button Event Listener
+        setAlarmBtn.addEventListener('click', () => {
+            const hour = parseInt(alarmHourInput.value);
+            const minute = parseInt(alarmMinuteInput.value);
+
+            // Validate the user input
+            if (isNaN(hour) || isNaN(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+                alarmStatus.textContent = 'Please enter a valid time (HH:MM).';
+                alarmStatus.style.color = '#c0392b'; // Red
+                return;
+            }
+
+            // Store the alarm time
+            alarmTime = { hour, minute };
+            
+            // Provide user feedback
+            const formattedHour = hour.toString().padStart(2, '0');
+            const formattedMinute = minute.toString().padStart(2, '0');
+            alarmStatus.textContent = `Event set for ${formattedHour}:${formattedMinute}`;
+            alarmStatus.style.color = '#27ae60'; // Green
+
+            // Clear input fields
+            alarmHourInput.value = '';
+            alarmMinuteInput.value = '';
+        });
+
+        // 2. Clear Alarm Button Event Listener
+        clearAlarmBtn.addEventListener('click', () => {
+            alarmTime = null; // Reset the alarm time
+            alarmStatus.textContent = 'Event cleared.';
+            alarmStatus.style.color = '#34495e'; // Dark blue
+        });
+
+
+        // --- CORE FUNCTIONS ---
+
+        /**
+         * Updates the clock hands and checks for the alarm.
+         */
+        function updateClock() {
+            const now = new Date();
+            const seconds = now.getSeconds();
+            const minutes = now.getMinutes();
+            const hours = now.getHours();
+
+            // Calculate rotation in degrees
+            const secondsDeg = (seconds / 60) * 360;
+            const minutesDeg = (minutes / 60) * 360 + (seconds / 60) * 6; // Add fraction for smooth movement
+            const hoursDeg = (hours / 12) * 360 + (minutes / 60) * 30;   // Add fraction for smooth movement
+
+            // Apply rotation to the hand elements
+            secondHand.style.setProperty('--rotation', secondsDeg);
+            minuteHand.style.setProperty('--rotation', minutesDeg);
+            hourHand.style.setProperty('--rotation', hoursDeg);
+
+            // Check if the alarm should trigger
+            checkAlarm(hours, minutes, seconds);
+        }
+
+        /**
+         * Checks if the current time matches the set alarm time.
+         * @param {number} currentHour - The current hour (0-23).
+         * @param {number} currentMinute - The current minute (0-59).
+         * @param {number} currentSecond - The current second (0-59).
+         */
+        function checkAlarm(currentHour, currentMinute, currentSecond) {
+            if (alarmTime && alarmTime.hour === currentHour && alarmTime.minute === currentMinute && currentSecond === 0) {
+                alert('EVENT REMINDER: Time is up! 🎉');
+                // Auto-clear the alarm after it triggers to prevent repeated alerts
+                alarmTime = null;
+                alarmStatus.textContent = 'Event finished.';
+                alarmStatus.style.color = '#34495e';
+            }
+        }
+
+        // --- INITIALIZATION ---
+
+        // Call updateClock once to set the initial position, then every second.
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+
+</body>
+</html>

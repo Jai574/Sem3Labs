@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real-Time Analog Clock</title>
+  <style>
+    body {
+      background: radial-gradient(circle, #222 40%, #000);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .clock {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      border: 8px solid white;
+      border-radius: 50%;
+      background: black;
+    }
+
+    .center {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: red;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+
+    .hand {
+      position: absolute;
+      background: white;
+      top: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      transform: translateX(-50%) rotate(0deg);
+      border-radius: 6px;
+    }
+
+    .hour {
+      width: 6px;
+      height: 60px;
+      background: #ff6f61;
+      z-index: 3;
+    }
+
+    .minute {
+      width: 4px;
+      height: 90px;
+      background: #66ccff;
+      z-index: 2;
+    }
+
+    .second {
+      width: 2px;
+      height: 100px;
+      background: yellow;
+      z-index: 1;
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 10px 20px;
+      background: #00b894;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #019874;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Real-Time Analog Clock</h2>
+  <div class="clock">
+    <div class="hand hour" id="hour"></div>
+    <div class="hand minute" id="minute"></div>
+    <div class="hand second" id="second"></div>
+    <div class="center"></div>
+  </div>
+
+  <button id="toggleBtn">Stop Clock</button>
+
+  <script>
+    // References to clock hands
+    const hourHand = document.getElementById('hour');
+    const minuteHand = document.getElementById('minute');
+    const secondHand = document.getElementById('second');
+    const toggleBtn = document.getElementById('toggleBtn');
+
+    let clockRunning = true;
+    let intervalId;
+
+    // Function to update the clock hands
+    function updateClock() {
+      const now = new Date();
+      const seconds = now.getSeconds();
+      const minutes = now.getMinutes();
+      const hours = now.getHours();
+
+      const secondDeg = seconds * 6;            // 360/60
+      const minuteDeg = minutes * 6 + seconds * 0.1; // smooth minute movement
+      const hourDeg = hours * 30 + minutes * 0.5;    // 360/12 + smoothness
+
+      secondHand.style.transform = `translateX(-50%) rotate(${secondDeg}deg)`;
+      minuteHand.style.transform = `translateX(-50%) rotate(${minuteDeg}deg)`;
+      hourHand.style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+    }
+
+    // Start clock
+    function startClock() {
+      updateClock();
+      intervalId = setInterval(updateClock, 1000);
+    }
+
+    // Stop clock
+    function stopClock() {
+      clearInterval(intervalId);
+    }
+
+    // Event handling for Start/Stop button
+    toggleBtn.addEventListener('click', function() {
+      if (clockRunning) {
+        stopClock();
+        toggleBtn.textContent = 'Start Clock';
+      } else {
+        startClock();
+        toggleBtn.textContent = 'Stop Clock';
+      }
+      clockRunning = !clockRunning;
+    });
+
+    // Initial call to start clock automatically
+    startClock();
+  </script>
+</body>
+</html>

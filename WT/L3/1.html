@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Google Maps Hotspot</title>
+        <style>
+            #map {
+                height: 500px;
+                width: 100%;
+            }
+        </style>
+    </head>
+    <body>
+        <h2 style="text-align: center;"><u>Google Maps</u></h2>
+        <div id="map"></div>
+        <script>
+            function initMap() {
+                //Centre the map on India
+                var centerpoint={lat:20.5937, lng:78.9629};
+                //create map
+                var map=new google.maps.Map
+                (document.getElementById("map"), {
+                    center: centerpoint,
+                    zoom: 4
+                });
+                var hotspots=[{position:{lat:30.623742193512726, lng:76.39009720876004},
+                title:"Home",
+                info:"This is the home location."
+            },{position:{lat:31.39603026029261, lng:75.53579025215926},
+                title:"College",
+                info:"This is the college location."
+            }];
+            // create markers
+                hotspots.forEach(function(hotspot){
+                    var marker=new google.maps.Marker({
+                        position:hotspot.position,
+                        map:map,
+                        title:hotspot.title
+                    });
+                    var infowindow=new google.maps.InfoWindow({
+                        content:hotspot.info
+                    });
+                    marker.addListener("click",function(){
+                        infowindow.open(map,marker);
+                    });
+                });
+            }
+        </script>
+        <script async defer
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB6D5KOp6g-FuH90Nv_lOdkX2JyBuWNAWc&callback=initMap">
+        </script>
+    </body>  
+</html>

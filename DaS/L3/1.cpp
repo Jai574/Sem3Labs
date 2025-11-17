@@ -1,43 +1,29 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
 
-int main() {
-vector<int>v;
-int n;
+int main()
+{
+    string s;
+    cout << "Enter a string: ";
+    cin >> s;
 
-cout<<"Enter number of elements: ";
-cin>>n;
-for(int i=0;i<n;i++) {
-    int x;
-    cout<<"Enter element "<<i+1<<": ";
-    cin>>x;
-    v.push_back(x);
-}
+    unordered_map<char, int> lastSeen;
+    int max_len = 0;
+    int left = 0;
 
-float size=sqrt(n);
+    for (int right = 0; right < s.length(); ++right)
+    {
+        char ch = s[right];
 
-int a=0;
-for(int i=0; i<size; i++) {
-        for(int j=0; j<size; j++) {
-            if(a==n) {
-                cout<<0<<" ";
-            }
-            else {
-                cout<<v[a++]<<" ";
-            }
+        if (lastSeen.find(ch) != lastSeen.end() && lastSeen[ch] >= left)
+        {
+            left = lastSeen[ch] + 1;
         }
-        cout<<endl;
+
+        lastSeen[ch] = right;
+        max_len = max(max_len, right - left + 1);
     }
 
-int i,j;
-cout<<"Enter the row and column indices to access the element: ";
-cin>>i>>j;
-
-
-int columns=ceil(size);
-
-int address=1000 + 1*((i-0) *columns + (j-0));
-cout<<"Address of A[i][j]= "<<address;
-
-return 0;
+    cout<< max_len;
+    return 0;
 }
